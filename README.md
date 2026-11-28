@@ -43,6 +43,57 @@
 
 <br />
 
+<div align="center">
+  <img
+    src="https://raw.githubusercontent.com/supremeloki/supremeloki/stats-output/stats.svg"
+    height="165"
+    alt="GitHub stats"
+  />
+  <img
+    src="https://raw.githubusercontent.com/supremeloki/supremeloki/stats-output/languages.svg"
+    height="165"
+    alt="Top languages"
+  />
+</div>
+
+<br />
+
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/supremeloki/supremeloki/snake-output/snake-dark.svg"
+  />
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/supremeloki/supremeloki/snake-output/snake-light.svg"
+  />
+  <img
+    src="https://raw.githubusercontent.com/supremeloki/supremeloki/snake-output/snake-light.svg"
+    alt="Contribution snake"
+    width="100%"
+  />
+</picture>
+
+<br />
+
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/supremeloki/supremeloki/pacman-output/pacman-contribution-graph-dark.svg"
+  />
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/supremeloki/supremeloki/pacman-output/pacman-contribution-graph.svg"
+  />
+  <img
+    src="https://raw.githubusercontent.com/supremeloki/supremeloki/pacman-output/pacman-contribution-graph.svg"
+    alt="Pacman contribution graph"
+    width="100%"
+  />
+</picture>
+
+<br />
+
 <picture>
   <source
     media="(prefers-color-scheme: dark)"
