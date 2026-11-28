@@ -20,14 +20,16 @@ jobs:
             dist/snake-light.svg?palette=github-light
       - name: publish to snake-output branch
         run: |
+          set -euo pipefail
+          test -s dist/snake.svg
+          test -s dist/snake-light.svg
           mkdir -p out
-          cp dist/snake.svg out/ 2>/dev/null || true
-          cp dist/snake-light.svg out/snake.svg 2>/dev/null || true
-          ls -la out/
+          cp dist/snake.svg out/snake-dark.svg
+          cp dist/snake-light.svg out/snake-light.svg
           cd out
           git init -q -b main
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: refresh snake" || exit 0
+          git commit -m "chore: refresh snake"
           git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/supremeloki/supremeloki.git" main:snake-output

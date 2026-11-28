@@ -10,30 +10,42 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: fetch cards with retries
+      - name: fetch cards with validation
         run: |
+          set -euo pipefail
+
           fetch() {
-            local url="$1" out="$2"
+            local url="$1" out="$2" size
             for i in 1 2 3 4 5; do
-              curl -sfL "$url" -o "$out" && head -c 200 "$out" | grep -qi "<svg" && return 0
-              echo "attempt $i failed for $out"; sleep 8
+              if curl -sfL --max-time 30 "$url" -o "$out"; then
+                size=$(wc -c < "$out")
+                if [ "$size" -gt 2000 ] \
+                  && grep -qi "<svg" "$out" \
+                  && ! grep -qi "Something went wrong" "$out"; then
+                  echo "ok: $out ($size bytes)"
+                  return 0
+                fi
+                echo "rejected broken card: $out ($size bytes)"
+              fi
+              echo "attempt $i failed for $out"
+              sleep 10
             done
             return 1
           }
-          fetch "https://github-readme-stats.vercel.app/api?username=supremeloki&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&theme=dracula&locale=en&hide_border=false" stats.svg
-          fetch "https://github-readme-stats.vercel.app/api/top-langs/?username=supremeloki&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false" langs.svg
-          fetch "https://github-readme-streak-stats.herokuapp.com/?user=supremeloki&theme=dracula&hide_border=false" streak.svg || true
-      - name: publish cards
+
+          fetch "https://github-readme-stats.vercel.app/api?username=supremeloki&hide_title=false&hide_rank=false&show_icons=true&count_private=true&theme=dracula&locale=en&hide_border=false" stats.svg
+          fetch "https://github-readme-stats.vercel.app/api/top-langs/?username=supremeloki&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false" languages.svg
+      - name: publish cards to stats-output branch
         run: |
-          mkdir -p stats-output languages-output streak-output
-          cp stats.svg stats-output/stats.svg
-          cp langs.svg languages-output/languages.svg
-          [ -f streak.svg ] && cp streak.svg streak-output/streak.svg || true
+          set -euo pipefail
+          mkdir -p out
+          mv stats.svg languages.svg out/
+          cd out
+          git init -q -b main
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: refresh stat cards" || exit 0
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/supremeloki/supremeloki.git" HEAD:stats-output
+          git commit -m "chore: refresh stat cards"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/supremeloki/supremeloki.git" main:stats-output
