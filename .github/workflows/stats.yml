@@ -12,36 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: python -m pip install -q -e .
       - name: fetch cards with validation
-        run: |
-          set -euo pipefail
-
-          fetch() {
-            local url="$1" out="$2" size
-            for i in 1 2 3 4 5; do
-              if curl -sfL --max-time 30 "$url" -o "$out"; then
-                size=$(wc -c < "$out")
-                if [ "$size" -gt 2000 ] \
-                  && grep -qi "<svg" "$out" \
-                  && ! grep -qi "Something went wrong" "$out"; then
-                  echo "ok: $out ($size bytes)"
-                  return 0
-                fi
-                echo "rejected broken card: $out ($size bytes)"
-              fi
-              echo "attempt $i failed for $out"
-              sleep 10
-            done
-            return 1
-          }
-
-          fetch "https://github-readme-stats.vercel.app/api?username=supremeloki&hide_title=false&hide_rank=false&show_icons=true&count_private=true&theme=dracula&locale=en&hide_border=false" stats.svg
-          fetch "https://github-readme-stats.vercel.app/api/top-langs/?username=supremeloki&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false" languages.svg
+        run: python -m profile_cards --out cards
       - name: publish cards to stats-output branch
         run: |
           set -euo pipefail
           mkdir -p out
-          mv stats.svg languages.svg out/
+          mv cards/*.svg out/
           cd out
           git init -q -b main
           git config user.name "github-actions[bot]"
