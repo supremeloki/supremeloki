@@ -109,3 +109,15 @@
     width="100%"
   />
 </picture>
+
+---
+
+<sub>
+
+The cards above are generated, not drawn: `stats-output`, `snake-output` and
+`pacman-output` are refreshed every night by the workflows in `.github/workflows`.
+The fetching and validation live in `src/profile_cards` — a card under 2 KB, a
+non-SVG response or an upstream error page is retried and then rejected instead
+of overwriting a good card. `make test` runs the suite.
+
+</sub>
