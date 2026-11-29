@@ -1,0 +1,8 @@
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local renders of the profile cards
+stats-output/*.svg.tmp
+out/
